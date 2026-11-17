@@ -2,6 +2,30 @@
 // Genera un ejercicio aleatorio adaptado a la misión actual.
 // La primera misión usa sumas y restas con números algo más altos,
 // mientras que las siguientes usan multiplicaciones o divisiones más sencillas.
+const INCREMENTO_TEXTO_PX = 2;
+
+function calcularDiasHastaCumple(fechaNacimiento, hoy = new Date()) {
+    let partesFecha = fechaNacimiento.split("-").map(Number);
+    let mesNacimiento = partesFecha[1] - 1;
+    let diaNacimiento = partesFecha[2];
+    let hoyUTC = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let proximoCumple = Date.UTC(
+        hoy.getFullYear(),
+        mesNacimiento,
+        diaNacimiento
+    );
+
+    if (proximoCumple < hoyUTC) {
+        proximoCumple = Date.UTC(
+            hoy.getFullYear() + 1,
+            mesNacimiento,
+            diaNacimiento
+        );
+    }
+
+    return Math.round((proximoCumple - hoyUTC) / 86400000);
+}
+
 function crearDesafio(indiceMision) {
     // El rango del número cambia para ajustar la dificultad según la misión.
     let limiteNumero = indiceMision === 0 ? 21 : 11;
@@ -49,6 +73,15 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("entrar").addEventListener("click", function () {
 
         let puntosJugador = 0;
+        let nombre = document.getElementById("nombre").value.trim();
+        let fecha = document.getElementById("fecha").value;
+        let mensaje = document.getElementById("mensaje");
+
+        if (nombre !== "") {
+            nombre = nombre.charAt(0).toLocaleUpperCase("es") +
+                nombre.slice(1).toLocaleLowerCase("es");
+        }
+
         let misiones = [
             "Buscar un tesoro",
             "Derrotar a un monstruo",
@@ -61,9 +94,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .map(Number)
             .filter(indice => Number.isInteger(indice) &&
                 indice >= 0 && indice < misiones.length);
-        let nombre = document.getElementById("nombre").value.trim();
-        let fecha = document.getElementById("fecha").value;
-        let mensaje = document.getElementById("mensaje");
 
         // Se valida primero que el jugador haya rellenado todos los campos,
         // porque sin nombre y fecha no tiene sentido iniciar la partida.
@@ -107,6 +137,18 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        let partidasJugadas =
+            Number(sessionStorage.getItem("partidasJugadas")) || 0;
+        partidasJugadas++;
+        let guardarEnSesion = function (clave, valor) {
+            sessionStorage.setItem(clave, valor);
+            document.cookie = "partidasJugadas=" +
+                encodeURIComponent(partidasJugadas) +
+                "; max-age=3600; path=/; SameSite=Lax";
+        };
+        guardarEnSesion("partidasJugadas", partidasJugadas);
+        let bonificacion = Math.floor(Math.random() * 101);
+
         // Se guarda la identidad del jugador en la cookie para que el navegador
         // recuerde su nombre durante la sesión y podamos mostrarlo después.
         document.cookie = "jugador=" + encodeURIComponent(nombre) +
@@ -117,17 +159,21 @@ document.addEventListener("DOMContentLoaded", function () {
         // Cargamos la puntuación actual de la sesión para continuar el juego sin perder progreso.
         puntosJugador = Number(sessionStorage.getItem("puntos")) || 0;
         document.getElementById("puntos").textContent =
-            "Puntos: " + puntosJugador;
+            "Puntos: " + puntosJugador.toFixed(2);
         document.getElementById("record").textContent =
-            "Récord: " + (Number(localStorage.getItem("record")) || 0);
+            "Récord: " +
+            (Number(localStorage.getItem("record")) || 0).toFixed(2);
         document.getElementById("perfil").style.display = "none";
         document.getElementById("juego").style.display = "block";
 
         document.getElementById("bienvenida").textContent =
-            "Bienvenido, " + nombre.toUpperCase();
+            "Bienvenido, " + nombre;
 
         document.getElementById("edad").textContent =
-            "Tu edad es: " + edad;
+            "Faltan " + calcularDiasHastaCumple(fecha, hoy) +
+            " días para tu próximo cumpleaños.";
+        document.getElementById("bonificacion").textContent =
+            "Bonificación de esta partida: " + bonificacion + "%";
 
         // El color de fondo cambia según la inicial del nombre para darle
         // un pequeño toque visual personalizado y distinguir partidas rápidas.
@@ -182,6 +228,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Cada misión aporta una recompensa aleatoria y el cálculo varia según su tipo.
             let recompensa = Math.round((Math.random() * 9) + 1);
+            let recompensaBonificada = Number(
+                (recompensa * (1 + bonificacion / 100)).toFixed(2)
+            );
             if (indice < 2) {
                 // Las dos primeras misiones requieren resolver un problema matemático antes de sumar puntos.
                 let desafio = crearDesafio(indice);
@@ -194,18 +243,27 @@ document.addEventListener("DOMContentLoaded", function () {
                     Number(respuesta) === desafio.resultado;
 
                 if (respuestaCorrecta) {
-                    puntosJugador += recompensa;
-                    alert("¡Correcto! Has conseguido " + recompensa + " puntos.");
+                    puntosJugador = Number(
+                        (puntosJugador + recompensaBonificada).toFixed(2)
+                    );
+                    alert("¡Correcto! Has conseguido " +
+                        recompensaBonificada.toFixed(2) + " puntos.");
                 } else if (indice === 0) {
                     alert("Respuesta incorrecta. No has conseguido puntos.");
                 } else {
-                    puntosJugador -= recompensa;
-                    alert("Respuesta incorrecta. Has perdido " + recompensa + " puntos.");
+                    puntosJugador = Number(
+                        (puntosJugador - recompensaBonificada).toFixed(2)
+                    );
+                    alert("Respuesta incorrecta. Has perdido " +
+                        recompensaBonificada.toFixed(2) + " puntos.");
                 }
             } else {
                 // La última misión es directa y recompensa al jugador sin cuestionario adicional.
-                puntosJugador += recompensa;
-                alert("Has conseguido " + recompensa + " puntos.");
+                puntosJugador = Number(
+                    (puntosJugador + recompensaBonificada).toFixed(2)
+                );
+                alert("Has conseguido " +
+                    recompensaBonificada.toFixed(2) + " puntos.");
             }
 
             // Se graba la misión como completada y se actualiza el marcador de la sesión.
@@ -213,8 +271,8 @@ document.addEventListener("DOMContentLoaded", function () {
             evento.target.disabled = true;
             evento.target.textContent += " - Completada";
 
-            sessionStorage.setItem("puntos", puntosJugador);
-            sessionStorage.setItem(
+            guardarEnSesion("puntos", puntosJugador);
+            guardarEnSesion(
                 "misionesCompletadas",
                 misionesCompletadas.join(",")
             );
@@ -224,11 +282,43 @@ document.addEventListener("DOMContentLoaded", function () {
             if (puntosJugador > recordActual) {
                 localStorage.setItem("record", puntosJugador);
                 document.getElementById("record").textContent =
-                    "Récord: " + puntosJugador;
+                    "Récord: " + puntosJugador.toFixed(2);
             }
             document.getElementById("puntos").textContent =
-                "Puntos: " + puntosJugador;
+                "Puntos: " + puntosJugador.toFixed(2);
         });
+
+        document.getElementById("aumentarTexto").addEventListener(
+            "click",
+            function () {
+                let bienvenida = document.getElementById("bienvenida");
+                let tamanoActual = parseFloat(
+                    window.getComputedStyle(bienvenida).fontSize
+                );
+                bienvenida.style.fontSize =
+                    tamanoActual + INCREMENTO_TEXTO_PX + "px";
+            }
+        );
+
+        document.getElementById("abrirVentana").addEventListener(
+            "click",
+            function () {
+                let ventana = window.open(
+                    "about:blank",
+                    "_blank",
+                    "width=400,height=300"
+                );
+
+                if (ventana !== null) {
+                    ventana.document.body.textContent =
+                        "Jugador actual: " + nombre +
+                        "\nPartidas jugadas en esta sesión: " +
+                        sessionStorage.getItem("partidasJugadas");
+                } else {
+                    alert("El navegador ha bloqueado la ventana");
+                }
+            }
+        );
 
         // Se abre una pequeña ventana con el resumen del perfil para revisar la partida sin salir del juego.
         document.getElementById("ayuda").addEventListener("click", function () {
