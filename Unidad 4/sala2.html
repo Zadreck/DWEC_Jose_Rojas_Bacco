@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 2</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main>
+    <h1>Sala 2: La biblioteca</h1>
+    <p>Para abrir la puerta hay que escribir una contrasena de varias letras. Busca las pistas por la sala.</p>
+
+    <div>
+      <button class="objeto" data-pista="estanteria">Estanteria</button>
+      <button class="objeto" data-pista="mesa">Mesa</button>
+      <button class="objeto" data-pista="chimenea">Chimenea</button>
+    </div>
+
+    <h3>Pistas encontradas</h3>
+    <ul id="listaPistas"></ul>
+
+    <h3>Libros de la estanteria</h3>
+    <ul id="listaLibros"></ul>
+
+    <input type="text" id="contrasena" maxlength="10" placeholder="Contrasena">
+    <button id="comprobar">Comprobar</button>
+
+    <p id="mensaje"></p>
+  </main>
+  <script src="js/sala2.js"></script>
+</body>
+</html>

@@ -4,8 +4,8 @@ if (desbloqueada < 1) {
   window.location.href = "index.html";
 }
 
-// Objeto del candado: tiene propiedades simples, una funcion y un objeto anidado
-let candado = {
+// Objeto original del candado: tiene propiedades simples, una funcion y un objeto anidado
+const candadoOriginal = {
   nombre: "Candado del laboratorio",
   cerrado: true,
   intentos: 3,
@@ -29,9 +29,22 @@ let candado = {
   }
 };
 
+// Funcion para clonar el objeto.
+// structuredClone no copia funciones, asi que copio el objeto con el spread (...)
+// y clono aparte el objeto anidado de las pistas.
+function clonarCandado(original) {
+  let copia = { ...original, pistas: structuredClone(original.pistas) };
+  return copia;
+}
+
+// Trabajamos con una copia para no estropear el original
+let candado = clonarCandado(candadoOriginal);
+
 let mensaje = document.getElementById("mensaje");
 let intentosTexto = document.getElementById("intentos");
 let botonesObjeto = document.querySelectorAll(".objeto");
+let campoCodigo = document.getElementById("codigo");
+let botonProbar = document.getElementById("probar");
 
 intentosTexto.textContent = "Intentos: " + candado.intentos;
 
@@ -42,3 +55,24 @@ for (let boton of botonesObjeto) {
     mensaje.textContent = candado.pistas[nombre];
   });
 }
+
+// Al probar el codigo controlamos los errores con try/catch
+botonProbar.addEventListener("click", function () {
+  try {
+    candado.abrir(campoCodigo.value);
+    // Si llega aqui es que no ha fallado
+    localStorage.setItem("salaDesbloqueada", "2");
+    alert("El candado se ha abierto. Pasas a la sala 2");
+    window.location.href = "sala2.html";
+  } catch (error) {
+    mensaje.textContent = error.message;
+    intentosTexto.textContent = "Intentos: " + candado.intentos;
+
+    // Si no quedan intentos el candado se reinicia con una copia nueva del original
+    if (candado.intentos <= 0) {
+      candado = clonarCandado(candadoOriginal);
+      intentosTexto.textContent = "Intentos: " + candado.intentos;
+      mensaje.textContent = "Sin intentos. El candado se ha reiniciado.";
+    }
+  }
+});
