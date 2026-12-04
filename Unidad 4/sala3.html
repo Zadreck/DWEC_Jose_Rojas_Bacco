@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 3</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main>
+    <h1>Sala 3: La sala de maquinas</h1>
+    <p>Hay tres palancas con posiciones de 0 a 3. La puerta de salida solo se abre con la combinacion correcta.</p>
+
+    <p>Pista: la palanca roja esta en la mitad de 4. La verde, en 3 menos la posicion de la roja. La azul, en 1 + 2.</p>
+
+    <div>
+      <button id="roja" class="palanca">roja: 0</button>
+      <button id="verde" class="palanca">verde: 0</button>
+      <button id="azul" class="palanca">azul: 0</button>
+    </div>
+
+    <p id="total"></p>
+
+    <button id="abrir">Abrir puerta</button>
+    <button id="reiniciar">Reiniciar palancas</button>
+
+    <p id="mensaje"></p>
+  </main>
+  <!-- type="module" para poder usar import -->
+  <script type="module" src="js/sala3.js"></script>
+</body>
+</html>

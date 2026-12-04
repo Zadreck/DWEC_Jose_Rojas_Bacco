@@ -65,3 +65,8 @@ li {
   border-radius: 6px;
   max-width: 450px;
 }
+
+.palanca {
+  background-color: #4cc9f0;
+  min-width: 110px;
+}
