@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala 1</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main>
+    <h1>Sala 1: El laboratorio</h1>
+    <p>La puerta tiene un candado de 3 cifras. Examina los objetos de la sala para encontrar el codigo.</p>
+
+    <div>
+      <button class="objeto" data-pista="libro">Libro</button>
+      <button class="objeto" data-pista="cuadro">Cuadro</button>
+      <button class="objeto" data-pista="reloj">Reloj</button>
+    </div>
+
+    <p id="intentos"></p>
+
+    <input type="text" id="codigo" maxlength="3" placeholder="Codigo">
+    <button id="probar">Probar codigo</button>
+
+    <p id="mensaje"></p>
+  </main>
+  <script src="js/sala1.js"></script>
+</body>
+</html>
