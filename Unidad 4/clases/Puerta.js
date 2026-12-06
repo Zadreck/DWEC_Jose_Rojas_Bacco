@@ -1,7 +1,5 @@
-import { Mecanismo } from "./Mecanismo.js";
-
 // La puerta tambien hereda de Mecanismo
-export class Puerta extends Mecanismo {
+class Puerta extends window.Mecanismo {
   // la clave es privada para que no se pueda mirar desde fuera
   #clave;
 
@@ -17,3 +15,5 @@ export class Puerta extends Mecanismo {
     this.activar();
   }
 }
+
+window.Puerta = Puerta;

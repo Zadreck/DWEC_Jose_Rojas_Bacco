@@ -1,7 +1,5 @@
-import { Mecanismo } from "./Mecanismo.js";
-
 // La palanca hereda de Mecanismo
-export class Palanca extends Mecanismo {
+class Palanca extends window.Mecanismo {
   constructor(nombre) {
     super(nombre);
     this.posicion = 0;
@@ -15,3 +13,5 @@ export class Palanca extends Mecanismo {
     }
   }
 }
+
+window.Palanca = Palanca;

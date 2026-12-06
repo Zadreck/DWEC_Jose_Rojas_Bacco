@@ -1,5 +1,5 @@
 // Clase base de todos los mecanismos de la sala
-export class Mecanismo {
+class Mecanismo {
   // propiedad privada
   #activo = false;
 
@@ -33,3 +33,5 @@ export class Mecanismo {
     return Mecanismo.total;
   }
 }
+
+window.Mecanismo = Mecanismo;

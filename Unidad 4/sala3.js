@@ -4,11 +4,6 @@ if (desbloqueada < 3) {
   window.location.href = "index.html";
 }
 
-// Importamos las clases de los modulos
-import { Mecanismo } from "./clases/Mecanismo.js";
-import { Palanca } from "./clases/Palanca.js";
-import { Puerta } from "./clases/Puerta.js";
-
 let mensaje = document.getElementById("mensaje");
 let total = document.getElementById("total");
 let botonAbrir = document.getElementById("abrir");
